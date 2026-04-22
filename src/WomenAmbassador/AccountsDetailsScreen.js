@@ -20,7 +20,7 @@ import {
 import { LinearGradient } from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import Icon2 from 'react-native-vector-icons/MaterialIcons';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
 import { launchImageLibrary } from 'react-native-image-picker';
 
 const { width, height } = Dimensions.get('window');
@@ -160,11 +160,11 @@ const validateForm = () => {
 };
 
   // File picker functions
-  const pickFile = async (fieldName, allowedTypes = ['image/*', 'application/pdf']) => {
+  const pickFile = async (fieldName, allowedTypes = [types.images, types.pdf]) => {
     try {
       console.log('[FILE] Picking file for:', fieldName);
       
-      const result = await DocumentPicker.pick({
+      const result = await pick({
         type: allowedTypes,
       });
       
@@ -186,7 +186,7 @@ const validateForm = () => {
       
       console.log('[FILE] File selected:', file.name);
     } catch (error) {
-      if (!DocumentPicker.isCancel(error)) {
+      if (isErrorWithCode(error) && error.code !== errorCodes.OPERATION_CANCELED) {
         console.error('[FILE] Document picker error:', error);
         Alert.alert('Error', 'Failed to pick file');
       }

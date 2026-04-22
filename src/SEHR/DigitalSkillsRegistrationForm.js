@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
 import axios from 'axios';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import syncStorage from 'react-native-sync-storage';
@@ -287,8 +287,8 @@ const DigitalSkillsRegistrationForm = () => {
 
   const handleFilePick = async (field) => {
     try {
-      const result = await DocumentPicker.pick({
-        type: [DocumentPicker.types.images, DocumentPicker.types.pdf],
+      const result = await pick({
+        type: [types.images, types.pdf],
       });
       
       const file = {
@@ -307,7 +307,7 @@ const DigitalSkillsRegistrationForm = () => {
       setFormData(prev => ({ ...prev, [field]: file }));
       setErrors(prev => ({ ...prev, [field]: '' }));
     } catch (error) {
-      if (!DocumentPicker.isCancel(error)) {
+      if (isErrorWithCode(error) && error.code !== errorCodes.OPERATION_CANCELED) {
         Alert.alert('Error', 'Failed to pick file');
       }
     }

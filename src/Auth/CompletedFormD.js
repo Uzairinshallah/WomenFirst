@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, Button, StyleSheet, ScrollView, Modal, TouchableOpacity, TouchableWithoutFeedback, ToastAndroid, Alert, Image } from 'react-native';
 import ProgressBar from '../components/ProgressBar';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faPlusCircle } from '@fortawesome/free-solid-svg-icons';
@@ -222,9 +222,9 @@ const CompletedFormD = ({route, navigation}) => {
 
   const openGallery = async () => {
     try {
-      const response = await DocumentPicker.pick({
+      const response = await pick({
         allowMultiSelection: false,
-        type: [DocumentPicker.types.allFiles],
+        type: [types.allFiles],
       });
 
       setStateFunctions(prev => ({
@@ -234,7 +234,9 @@ const CompletedFormD = ({route, navigation}) => {
       setIsFileSelected(true);
       setModalVisible(false);
     } catch (error) {
-      console.error('Document picking error:', error);
+      if (isErrorWithCode(error) && error.code !== errorCodes.OPERATION_CANCELED) {
+        console.error('Document picking error:', error);
+      }
       setIsFileSelected(false);
     }
   };

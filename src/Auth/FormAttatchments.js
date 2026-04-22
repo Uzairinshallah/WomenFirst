@@ -16,7 +16,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faPlusCircle, faCheck } from '@fortawesome/free-solid-svg-icons';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, types } from '@react-native-documents/picker';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { launchCamera } from 'react-native-image-picker';
 import syncStorage from 'react-native-sync-storage';
@@ -177,9 +177,8 @@ const FormA = ({ route }) => {
 
   const openGallery = async () => {
     try {
-      const response = await DocumentPicker.pick({
-        allowMultiSelection: false,
-        type: [DocumentPicker.types.images],
+      const response = await pick({
+        type: [types.images],
       });
 
       const fileData = {

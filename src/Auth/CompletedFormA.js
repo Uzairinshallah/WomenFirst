@@ -16,7 +16,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faPlusCircle, faCheck } from '@fortawesome/free-solid-svg-icons';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { launchCamera } from 'react-native-image-picker';
 import syncStorage from 'react-native-sync-storage';
@@ -175,12 +175,14 @@ const CompletedFormA = ({ route }) => {
 
   const openGallery = async () => {
     try {
-      const response = await DocumentPicker.pick({ allowMultiSelection: false, type: [DocumentPicker.types.images] });
+      const response = await pick({ allowMultiSelection: false, type: [types.images] });
       setStateFunctions((prev) => ({ ...prev, [selectedAttachment]: { URI: response[0].uri, Name: response[0].name, Type: response[0].type, isUploaded: false } }));
       setModalVisible(false);
       uploadImage(selectedAttachment, { URI: response[0].uri, Name: response[0].name, Type: response[0].type });
     } catch (error) {
-      console.error('Document picking error:', error);
+      if (isErrorWithCode(error) && error.code !== errorCodes.OPERATION_CANCELED) {
+        console.error('Document picking error:', error);
+      }
     }
   };
 

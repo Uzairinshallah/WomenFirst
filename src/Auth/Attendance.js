@@ -10,7 +10,7 @@ import {
     Image,
     Dimensions,
 } from 'react-native';
-import Geolocation from '@react-native-community/geolocation';
+import Geolocation from 'react-native-geolocation-service';
 import LinearGradient from 'react-native-linear-gradient';
 import Loader from '../components/Loader';
 import Icon from 'react-native-vector-icons/FontAwesome';

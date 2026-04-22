@@ -16,7 +16,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faPlusCircle, faCheck } from '@fortawesome/free-solid-svg-icons';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { launchCamera } from 'react-native-image-picker';
 import syncStorage from 'react-native-sync-storage';
@@ -321,9 +321,9 @@ const Documents = ({ route }) => {
   const openGallery = async () => {
     console.log('🖼️ START openGallery for:', selectedAttachment);
     try {
-      const response = await DocumentPicker.pick({ 
+      const response = await pick({ 
         allowMultiSelection: false, 
-        type: [DocumentPicker.types.images] 
+        type: [types.images] 
       });
       
       console.log('🖼️ Document picker response:', response);
@@ -346,7 +346,9 @@ const Documents = ({ route }) => {
       });
       
     } catch (error) {
-      console.error('🔴 Document picking error:', error);
+      if (isErrorWithCode(error) && error.code !== errorCodes.OPERATION_CANCELED) {
+        console.error('🔴 Document picking error:', error);
+      }
     }
     console.log('🖼️ END openGallery');
   };

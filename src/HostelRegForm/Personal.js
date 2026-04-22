@@ -19,7 +19,7 @@ import ProgressBar from '../components/ProgressBar';
 import {useNavigation} from '@react-navigation/native';
 import {DatePickerInput} from 'react-native-paper-dates';
 import syncStorage from 'react-native-sync-storage';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
 import {launchCamera} from 'react-native-image-picker';
 
 const Personal = ({route, navigation}) => {
@@ -723,9 +723,9 @@ const openCamera = async () => {
 
   const openGallery = async () => {
     try {
-      const response = await DocumentPicker.pick({
+      const response = await pick({
         allowMultiSelection: false,
-        type: [DocumentPicker.types.images],
+        type: [types.images],
       });
 
       const fileType = response[0].type;
@@ -746,9 +746,7 @@ const openCamera = async () => {
 
       setModalVisible(false);
     } catch (error) {
-      if (DocumentPicker.isCancel(error)) {
-        console.log('User canceled the file selection');
-      } else {
+      if (isErrorWithCode(error) && error.code !== errorCodes.OPERATION_CANCELED) {
         console.error('Document picking error:', error);
       }
     }

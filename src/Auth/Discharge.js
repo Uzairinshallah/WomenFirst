@@ -3,7 +3,7 @@ import {
   View, Text, TextInput, TouchableOpacity, Alert, StyleSheet, ScrollView
 } from 'react-native';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
 import syncStorage from 'react-native-sync-storage';
 import axios from 'axios';
 
@@ -56,12 +56,13 @@ const Discharge = () => {
 
   const pickDocument = async () => {
     try {
-      const result = await DocumentPicker.pickSingle({
-        type: [DocumentPicker.types.allFiles],
+      const result = await pick({
+        allowMultiSelection: false,
+        type: [types.allFiles],
       });
-      setAttachment(result.uri);
+      setAttachment(result[0].uri);
     } catch (err) {
-      if (DocumentPicker.isCancel(err)) {
+      if (isErrorWithCode(err) && err.code === errorCodes.OPERATION_CANCELED) {
         Alert.alert('Cancelled', 'No file selected.');
       } else {
         Alert.alert('Error', 'Something went wrong!');

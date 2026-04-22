@@ -22,7 +22,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import * as Animatable from 'react-native-animatable';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import moment from 'moment';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
 import axios from 'axios';
 import syncStorage from 'react-native-sync-storage';
 import { useNavigation } from '@react-navigation/native';
@@ -403,8 +403,8 @@ const HospitalityRegistrationForm = () => {
 
   const handleFilePick = async (field) => {
     try {
-      const result = await DocumentPicker.pick({
-        type: [DocumentPicker.types.images, DocumentPicker.types.pdf],
+      const result = await pick({
+        type: [types.images, types.pdf],
       });
       
       const file = {
@@ -423,7 +423,7 @@ const HospitalityRegistrationForm = () => {
       setFormData(prev => ({ ...prev, [field]: file }));
       setErrors(prev => ({ ...prev, [field]: '' }));
     } catch (error) {
-      if (!DocumentPicker.isCancel(error)) {
+      if (isErrorWithCode(error) && error.code !== errorCodes.OPERATION_CANCELED) {
         Alert.alert('Error', 'Failed to pick file');
       }
     }

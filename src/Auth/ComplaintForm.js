@@ -8,8 +8,8 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
-import AudioRecorderPlayer from 'react-native-audio-recorder-player';
-import DocumentPicker from 'react-native-document-picker';
+import AudioRecorderPlayer from 'react-native-nitro-sound';
+import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import axios from 'axios';
 import { Dropdown } from 'react-native-element-dropdown';
@@ -93,9 +93,9 @@ const ComplaintForm = ({navigation}) => {
 
   const openGallery = async () => {
     try {
-      const response = await DocumentPicker.pick({
+      const response = await pick({
         allowMultiSelection: false,
-        type: [DocumentPicker.types.images], // Allow only images
+        type: [types.images], // Allow only images
       });
   
       setStateFunctions((prev) => ({
@@ -105,7 +105,9 @@ const ComplaintForm = ({navigation}) => {
         URI: response[0].uri,
       }));
     } catch (error) {
-      console.error('Document picking error:', error);
+      if (isErrorWithCode(error) && error.code !== errorCodes.OPERATION_CANCELED) {
+        console.error('Document picking error:', error);
+      }
     }
   };
 

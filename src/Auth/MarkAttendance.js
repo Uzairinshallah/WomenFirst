@@ -9,7 +9,7 @@ import {
     ScrollView,
     Image 
 } from 'react-native';
-import Geolocation from '@react-native-community/geolocation';
+import Geolocation from 'react-native-geolocation-service';
 import LinearGradient from 'react-native-linear-gradient';
 import syncStorage from 'react-native-sync-storage';
 import Loader from '../components/Loader';

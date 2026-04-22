@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/FontAwesome';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
 import LinearGradient from 'react-native-linear-gradient';
 import syncStorage from 'react-native-sync-storage';
 import axios from 'axios';
@@ -102,8 +102,8 @@ const EditExpelledScreen = () => {
 
     const pickDocument = async () => {
         try {
-            const result = await DocumentPicker.pick({
-                type: [DocumentPicker.types.images, DocumentPicker.types.pdf],
+            const result = await pick({
+                type: [types.images, types.pdf],
             });
 
             setFormData({
@@ -112,9 +112,7 @@ const EditExpelledScreen = () => {
                 attachmentName: result[0].name
             });
         } catch (err) {
-            if (DocumentPicker.isCancel(err)) {
-                // User cancelled
-            } else {
+            if (isErrorWithCode(err) && err.code !== errorCodes.OPERATION_CANCELED) {
                 Alert.alert('Error', 'Failed to pick document');
             }
         }

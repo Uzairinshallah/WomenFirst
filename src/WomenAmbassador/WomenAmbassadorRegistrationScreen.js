@@ -20,7 +20,7 @@ import { Dropdown } from 'react-native-element-dropdown';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { useNavigation } from '@react-navigation/native';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import Loader from '../components/Loader';
 import ProgramPopup from '../components/ProgramPopup';
@@ -748,18 +748,18 @@ const isFiveYearProgram = (program) => {
   // Handle file pick
   const pickDocument = async (type) => {
     try {
-      const res = await DocumentPicker.pick({
-        type: [DocumentPicker.types.images, DocumentPicker.types.pdf],
+      const res = await pick({
+        type: [types.images, types.pdf],
       });
 
-      if (res.size > 5 * 1024 * 1024) {
+      if (res[0].size > 5 * 1024 * 1024) {
         Alert.alert('Error', 'File size must be less than 5MB');
         return;
       }
 
-      handleFileChange(type, res);
+      handleFileChange(type, res[0]);
     } catch (err) {
-      if (!DocumentPicker.isCancel(err)) {
+      if (isErrorWithCode(err) && err.code !== errorCodes.OPERATION_CANCELED) {
         Alert.alert('Error', 'Error picking file');
       }
     }

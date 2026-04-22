@@ -22,7 +22,7 @@ import { LinearGradient } from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import Icon2 from 'react-native-vector-icons/MaterialIcons';
 import moment from 'moment';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 
 const { width, height } = Dimensions.get('window');
@@ -610,8 +610,8 @@ const ActivitiesMonitoringScreen = ({ route, navigation }) => {
   const pickAttendanceSheet = async () => {
     try {
       console.log('[FILE] Picking attendance sheet...');
-      const result = await DocumentPicker.pick({
-        type: [DocumentPicker.types.pdf, DocumentPicker.types.images],
+      const result = await pick({
+        type: [types.pdf, types.images],
       });
       
       const file = {
@@ -632,7 +632,7 @@ const ActivitiesMonitoringScreen = ({ route, navigation }) => {
       
       console.log('[FILE] Attendance sheet selected:', file.name);
     } catch (error) {
-      if (!DocumentPicker.isCancel(error)) {
+      if (isErrorWithCode(error) && error.code !== errorCodes.OPERATION_CANCELED) {
         console.error('[FILE] Document picker error:', error);
         Alert.alert('Error', 'Failed to pick document');
       }
@@ -642,10 +642,10 @@ const ActivitiesMonitoringScreen = ({ route, navigation }) => {
   const pickSupportingFiles = async () => {
     try {
       console.log('[FILE] Picking supporting files...');
-      const result = await DocumentPicker.pick({
+      const result = await pick({
         type: [
-          DocumentPicker.types.pdf,
-          DocumentPicker.types.images,
+          types.pdf,
+          types.images,
        
         ],
       });
@@ -664,7 +664,7 @@ const ActivitiesMonitoringScreen = ({ route, navigation }) => {
       
       console.log('[FILE] Supporting files selected:', newFiles.length);
     } catch (error) {
-      if (!DocumentPicker.isCancel(error)) {
+      if (isErrorWithCode(error) && error.code !== errorCodes.OPERATION_CANCELED) {
         console.error('[FILE] Document picker error:', error);
         Alert.alert('Error', 'Failed to pick files');
       }

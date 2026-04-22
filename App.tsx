@@ -144,7 +144,7 @@ const Stack = createNativeStackNavigator();
 const App = () => {
   useEffect(() => {
     SplashScreen.hide();
-    checkForUpdate();
+    // checkForUpdate();
   }, []);
   return (
     
